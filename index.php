@@ -1,0 +1,35 @@
+<?php
+require_once __DIR__ . '/config.php';
+$page = 'home';
+$masters = db()->query("SELECT * FROM masters WHERE active=1 ORDER BY id")->fetchAll();
+$works = db()->query("SELECT w.*, m.name master_name, m.hue FROM works w JOIN masters m ON m.id=w.master_id ORDER BY w.id LIMIT 6")->fetchAll();
+$products = db()->query("SELECT * FROM products WHERE active=1 ORDER BY id LIMIT 3")->fetchAll();
+$news = db()->query("SELECT * FROM news WHERE published=1 ORDER BY created_at DESC LIMIT 3")->fetchAll();
+$slots = fetch_slots()['rows'];
+usort($slots, function ($a, $b) { return strcmp($a['date'] . $a['time_start'], $b['date'] . $b['time_start']); });
+$soon = array_slice(array_values(array_filter($slots, function ($s) { return $s['left'] > 0; })), 0, 4);
+$worksTotal = (int)db()->query("SELECT COUNT(*) c FROM works")->fetch()['c'];
+$masterCount = count($masters);
+$styleCount = (int)db()->query("SELECT COUNT(DISTINCT style) c FROM works")->fetch()['c'];
+include __DIR__ . '/includes/header.php';
+?>
+<section class="hero"><span class="reg-mark" style="top:110px;left:4%">+</span><span class="reg-mark" style="bottom:40px;left:46%">+</span>
+  <div class="wrap hero-grid"><div>
+    <p class="hero-kicker kicker rise">Тюмень · Республики, 142 · с <?= e(setting('studio_since', '2019')) ?></p>
+    <h1 class="hero-title rise d1">Линия,<br>которая<br><span class="outline">остаётся.</span></h1>
+    <p class="hero-sub rise d2"><?= $masterCount ?> мастеров с собственным почерком — от дотворка до олдскула. Стерильно, по индивидуальному эскизу, с честной ценой.</p>
+    <div class="hero-cta rise d3"><a class="btn btn-brass btn-lg" href="<?= BASE ?>booking.php">Записаться на сеанс <?= icon('arrow') ?></a><a class="btn btn-line btn-lg" href="<?= BASE ?>portfolio.php">Смотреть работы</a></div>
+    <div class="hero-stats rise d4"><div class="hs-item"><b data-count="<?= $masterCount ?>">0</b><span>мастеров</span></div><div class="hs-item"><b data-count="<?= $styleCount ?>">0</b><span>стилей</span></div><div class="hs-item"><b data-count="<?= $worksTotal ?>">0</b><span>работ</span></div><div class="hs-item"><b data-count="<?= e(setting('rating', '4.9')) ?>">0</b><span>рейтинг</span></div></div>
+  </div><div class="hero-art rise d3"><div class="ha-frame"><span class="float-dot" style="top:18%;left:12%"></span><span class="float-dot" style="top:30%;right:14%;animation-delay:2s"></span><?= art_svg('moth') ?><div class="ha-cap"><span>эскиз №014</span><span>мотылёк · дотворк</span></div></div><div class="ha-phases" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div></div>
+</section>
+<div class="marquee" aria-hidden="true"><div class="mq-track"><?php $strip = '<span>Графика<em>✦</em>Реализм<em>✦</em>Олдскул<em>✦</em>Орнаментал<em>✦</em>Файнлайн<em>✦</em>Дотворк<em>✦</em>Леттеринг<em>✦</em>Геометрия<em>✦</em></span>'; echo $strip . $strip; ?></div></div>
+<section class="section" id="masters"><div class="wrap"><div class="sec-head rv"><div><span class="sec-index">01 / Команда</span><h2 class="sec-title">Мастера и их почерк</h2></div><div class="row-nav"><button data-scroll-row="#mRow" data-dir="-300"><?= icon('arrow') ?></button><button data-scroll-row="#mRow" data-dir="300"><?= icon('arrow') ?></button></div></div>
+  <div class="m-row rv" id="mRow"><?php foreach ($masters as $m): ?><article class="m-card cross"><a class="m-art" href="<?= BASE ?>masters.php?id=<?= $m['id'] ?>"><?= art_svg($m['art']) ?></a><div class="m-body"><span class="chip"><i class="chip-dot" style="background:<?= hue_color($m['hue']) ?>"></i><?= e($m['style']) ?></span><h3 class="m-name"><a href="<?= BASE ?>masters.php?id=<?= $m['id'] ?>"><?= e($m['name']) ?></a></h3><span class="m-meta">опыт <?= (int)$m['experience'] ?> лет</span><span class="m-price"><?= money($m['price_hour']) ?>/час · от <?= money($m['price_min']) ?></span><div class="m-links"><a class="btn btn-line" href="<?= BASE ?>portfolio.php?master=<?= $m['id'] ?>">Работы</a><a class="btn btn-ink" href="<?= BASE ?>booking.php?master=<?= $m['id'] ?>">Записаться</a></div></div></article><?php endforeach; ?></div></div></section>
+<section class="section tint"><div class="wrap"><div class="sec-head rv"><div><span class="sec-index">02 / Портфолио</span><h2 class="sec-title">Свежие работы</h2></div><a class="sec-link" href="<?= BASE ?>portfolio.php">Все <?= $worksTotal ?> работ <?= icon('arrow') ?></a></div>
+  <div class="w-grid rv"><?php foreach ($works as $w): ?><a class="w-tile" href="<?= BASE ?>portfolio.php?master=<?= $w['master_id'] ?>"><div class="w-art"><?= art_svg($w['art']) ?><span class="w-hover"><?= icon('eye') ?> смотреть</span></div><div class="w-cap"><div><div class="w-title"><?= e($w['title']) ?></div><div class="w-meta"><?= e($w['style']) ?> · <?= e($w['master_name']) ?></div></div><span class="w-price"><?= money($w['price']) ?></span></div></a><?php endforeach; ?></div></div></section>
+<section class="section"><div class="wrap"><div class="sec-head rv"><div><span class="sec-index">03 / Расписание</span><h2 class="sec-title">Ближайшее свободное время</h2></div><a class="sec-link" href="<?= BASE ?>schedule.php">Вся неделя <?= icon('arrow') ?></a></div>
+  <div class="tscroll rv"><table class="data"><thead><tr><th>Дата</th><th>Время</th><th>Мастер</th><th>Формат</th><th>Мест</th><th></th></tr></thead><tbody><?php foreach ($soon as $s): ?><tr><td class="mono"><?= fmt_date($s['date'], true) ?></td><td class="mono"><?= substr($s['time_start'], 0, 5) ?>–<?= substr($s['time_end'], 0, 5) ?></td><td><span class="chip"><i class="chip-dot" style="background:<?= hue_color($s['hue']) ?>"></i><?= e($s['master_name']) ?></span></td><td><?= e($s['kind']) ?></td><td class="mono"><?= (int)$s['left'] ?></td><td><a class="btn btn-line btn-sm" href="<?= BASE ?>booking.php?master=<?= $s['master_id'] ?>&slot=<?= $s['id'] ?>">Записаться</a></td></tr><?php endforeach; ?></tbody></table></div></div></section>
+<section class="section tint"><div class="wrap"><div class="sec-head rv"><div><span class="sec-index">04 / Магазин</span><h2 class="sec-title">Уход и сертификаты</h2></div><a class="sec-link" href="<?= BASE ?>shop.php">Весь каталог <?= icon('arrow') ?></a></div>
+  <div class="row g-4 rv"><?php foreach ($products as $p): ?><div class="col-md-4" data-product><article class="p-card cross"><div class="p-art"><?= art_svg($p['art']) ?></div><div class="p-body"><span class="p-cat"><?= e($p['category']) ?></span><span class="p-name"><?= e($p['name']) ?></span><span class="p-price"><?= money($p['price']) ?></span><div class="p-actions"><button class="btn btn-ink btn-sm btn-block" data-add="<?= $p['id'] ?>" <?= (int)$p['stock'] < 1 ? 'disabled' : '' ?>><?= icon('cart') ?> <?= (int)$p['stock'] < 1 ? 'Нет в наличии' : 'В корзину' ?></button></div></div></article></div><?php endforeach; ?></div></div></section>
+<section class="section"><div class="wrap"><div class="cta-band rv"><div><h2>Первая линия — самая важная.</h2><p>Запишитесь на бесплатную консультацию.</p></div><a class="btn btn-brass btn-lg" href="<?= BASE ?>booking.php">Записаться <?= icon('arrow') ?></a></div></div></section>
+<?php include __DIR__ . '/includes/footer.php'; ?>

@@ -1,0 +1,12 @@
+/* Исправления поверх style.css: собственные уведомления (не конфликтуют с Bootstrap) и прокрутка XSLT */
+.k-toast{background:var(--ink);color:var(--paper);border-left:3px solid var(--brass);border-radius:3px;padding:13px 15px;display:flex;align-items:center;gap:12px;font-size:.85rem;box-shadow:0 14px 40px rgba(27,23,18,.35);animation:toastIn .35s}
+.k-toast.t-danger{border-left-color:var(--oxide)}
+.k-toast.t-info{border-left-color:var(--slate)}
+.k-toast span{flex:1}
+.k-toast .t-undo{background:none;border:1px solid var(--brass2);color:var(--brass2);font-family:var(--mono);font-size:.68rem;padding:5px 10px;border-radius:3px;cursor:pointer;white-space:nowrap}
+.k-toast .t-undo:hover{background:var(--brass);color:#fff}
+.k-toast .t-x{background:none;border:0;color:var(--smoke);cursor:pointer;padding:2px}
+.k-toast .t-x:hover{color:var(--paper)}
+.k-toast.out{opacity:0;transform:translateX(30px);transition:.3s}
+.xsl-wrap{overflow-x:auto;max-width:100%}
+.xsl-wrap table{min-width:680px}
